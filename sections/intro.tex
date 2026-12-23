@@ -1,0 +1,43 @@
+Large language model (LLM)-based coding agents now solve a substantial fraction of isolated, single-issue tasks in repository-level benchmarks such as SWE-bench \citep{jimenez2024swebench}. 
+%
+As a result, evaluation is shifting toward two harder frontiers: long-horizon, multi-stage evolution across evolving codebases \citep{wang2026featurearc,zeng2026multistepswe,feng2026featureloop} and real-world mobile application engineering \citep{mccullough2026androidbench2,li2026openharmonybench}. 
+%
+However, in emerging low-resource ecosystems such as HarmonyOS (ArkTS/ArkUI), app-level benchmarks remain scarce, and existing single-task evaluations exhibit nearly saturated build success (94.8\%--100.0\%) alongside relatively narrow task-completion separation (48.4\%--58.4\% in OpenHarmony Bench; \citealp{li2026openharmonybench}). 
+%
+More fundamentally, real-world mobile features rarely arrive as isolated single edits: they span multiple consecutive releases, couple UI navigation, business state machines, local persistence, network protocols, and native capabilities, and fail catastrophically when subtle defects accumulate and regress earlier behavior across sequential iterations \citep{sinha2026illusion,wang2026featurearc}.
+
+Evaluating long-horizon mobile applications poses two intertwined challenges that existing benchmarks do not jointly resolve. 
+%
+First, \emph{behavioral verification lacks a reliable, deep oracle}: unit tests alone cannot validate declarative UI rendering, lifecycle transitions, or end-to-end user flows; pure build or screenshot checks miss silent persistence corruption and post-restart state loss; and LLM-based visual judges add cost and variance while struggling to enforce identical criteria across distinct platform toolchains \citep{zheng2023judging}. 
+%
+Second, existing mobile benchmarks operate within a \emph{single ecosystem}, either Android or HarmonyOS, leaving an open scientific question: \emph{how much of an agent's long-horizon degradation stems from sequential task complexity versus ecosystem resource scarcity?}
+
+Our key insight is that modern declarative UI frameworks, Android's Jetpack Compose and HarmonyOS's ArkUI, share the same reactive abstraction, $\mathrm{UI} = f(\mathrm{state})$ \citep{zheng2026arktrans}.
+%
+While their widget hierarchies, APIs, and lifecycles differ substantially, the underlying \emph{semantic state transitions} are platform-agnostic. 
+%
+We therefore formalize task behavior using a declarative intermediate representation, \textbf{State Intermedium Representation (State-IR)}, defined by preconditions (\texttt{given}), user or system events (\texttt{event}), expected semantic outcomes (\texttt{expected}), and cross-subsystem invariants (\texttt{compositePredicates}). 
+%
+Crucially, rather than injecting synthetic state at runtime, which can bypass real user reachability, we use State-IR strictly as a \emph{single-source specification layer}—with state transitions derived directly from real development requirements—to generate semantically equivalent dynamic test cases for both Android and HarmonyOS.
+%
+Grounded in upstream release requirements and code/test evidence (while exposing only clean, product-level PRDs to evaluated agents without leaking test checklists or internal class names), every generated test case is then executed end-to-end on real emulators via authentic UI interaction, persistence/protocol checks, and process kill-and-relaunch recovery.
+
+Building on State-IR, we construct \sys, a dual-platform, long-horizon mobile coding benchmark derived from five full-scale open-source Android applications: Telegram, Element~X, Signal, Wikipedia, and WordPress. Because these apps do not maintain official HarmonyOS/ArkTS repositories, we construct faithful full-client ArkTS counterparts aligned to the upstream Android release boundaries (including ported native dependencies where required; details in Section~\ref{sec:benchmark}).
+%
+\sys comprises \textbf{20} cross-version engineering tasks, \textbf{[M]} sequential subtask checkpoints with regression checks, and \textbf{1{,}005} canonical test cases. 
+%
+Each task starts from a genuine, source-stripped full client base, uses local controlled gateways for external services (explicitly bounded and disclosed), and is scored by a five-layer protocol: static build/packaging (L1) and source-integration/anti-cheat checks (L2) serve solely as admission gates, while functional scoring covers persistence and protocol correctness (L3), real-emulator UI workflows (L4), and cold-restart failure recovery (L5).
+%
+Before evaluating any agent, every task must pass a strict calibration gate of \textbf{0/1{,}005} on the stripped base and \textbf{1{,}005/1{,}005} on the golden implementation. 
+%
+Because the exact same State-IR specification projects onto both \sysandroid and \sysharmony, the two suites form a controlled dual-platform instrument for isolating ecosystem effects from task complexity
+
+\QY{TODO from here:} We evaluate \textbf{[N]} coding agent configurations under a unified sandbox and budget. \textbf{[PLACEHOLDER: Summarize 3 core empirical findings once tasks and experiments are finalized: (1) overall task/checkpoint pass rates and cross-model spread demonstrating discrimination; (2) cumulative regression across checkpoints and layered L3 $\rightarrow$ L4 $\rightarrow$ L5 failure cascades; (3) paired comparison between \sys-Android and \sys-Harmony quantifying the low-resource ecosystem gap, plus optional mechanism ablations.]}
+\QY{TODO to here.}
+
+In summary, this paper makes three contributions:
+\begin{itemize}
+    \item \textbf{State-IR and five-layer dynamic evaluation:} We introduce a platform-agnostic declarative state specification that generates semantically equivalent dynamic test cases for Android and HarmonyOS without runtime state injection, paired with a strict L1--L5 real-emulator evaluation protocol and a 0/1{,}005--to--1{,}005/1{,}005 calibration gate.
+    \item \textbf{\sys:} We release a dual-platform, long-horizon mobile benchmark spanning five full-client open-source apps, 20 cross-version tasks, \textbf{[M]} sequential checkpoints, and 1{,}005 test cases across \textbf{\sys-Android} and \textbf{\sys-Harmony}.
+    \item \textbf{Empirical analysis:} We present a systematic evaluation of modern coding agents \textbf{[PLACEHOLDER: characterizing horizon/checkpoint decay, layered L3--L5 failure modes, and controlled Android-vs.-HarmonyOS ecosystem differences]}.
+\end{itemize}

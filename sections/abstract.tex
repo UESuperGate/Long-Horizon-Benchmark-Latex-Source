@@ -1,0 +1,9 @@
+\begin{abstract}
+Coding agents have made rapid progress on isolated, issue-level software engineering benchmarks, yet real-world mobile feature development routinely spans multiple releases, couples multiple subsystems, and requires preserving state across real UI interactions and process restarts. 
+%
+We introduce \sys, a long-horizon mobile coding benchmark built from five production open-source applications, comprising \textbf{20} cross-version tasks, \QY{[TODO: checkpoint num]} sequential checkpoints, and \textbf{1{,}005} test cases across two mobile ecosystems: \sysandroid and \sysharmony. 
+%    
+To evaluate both platforms under identical semantics without brittle view-tree coupling, we represent task behavior in a platform-agnostic declarative \textbf{State Intermedium Representation} specification grounded in release requirements and upstream code evidence, and project it into semantically equivalent dynamic test suites executed on real Android and HarmonyOS devices.
+%
+Our five-layer evaluation treats build and integration checks (L1--L2) strictly as admission gates and scores functional correctness on persistence and protocol integrity (L3), real UI workflows (L4), and cold-restart recovery (L5), enforcing a strict polarity gate of \textbf{0/1{,}005} on source-stripped bases and \textbf{1{,}005/1{,}005} on golden implementations. Evaluating \textbf{[N]} frontier coding agents, we find that \textbf{[PLACEHOLDER: headline completion rate, cross-model spread, layered L3$\rightarrow$L4$\rightarrow$L5 drop, and Android vs.\ HarmonyOS gap]}. We will release LohoBench, its evaluation harness, and calibration artifacts upon publication.
+\end{abstract}
